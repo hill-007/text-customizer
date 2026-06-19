@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Text Customizer — acv_webapps</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon: #39ff14;
+    --neon-dim: rgba(57,255,20,0.55);
+    --neon-faint: rgba(57,255,20,0.12);
+    --neon-border: rgba(57,255,20,0.28);
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --input-bg: #1c1c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--neon); font-family: 'Inter', sans-serif; font-size: 13px; min-height: 100vh; }
+  .app-wrapper { max-width: 920px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  /* ── Hero / Use Case ── */
+  .hero {
+    background: linear-gradient(135deg, #0d1a09 0%, #111 60%);
+    border: 1px solid var(--neon-border);
+    border-radius: 12px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(57,255,20,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon);
+    background: var(--neon-faint);
+    border: 1px solid var(--neon-border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 14px;
+  }
+  .hero-hook {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--neon);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    text-shadow: 0 0 20px rgba(57,255,20,0.2);
+  }
+  .hero-body {
+    font-size: 13px;
+    color: var(--neon-dim);
+    line-height: 1.75;
+  }
+  .hero-body strong { color: var(--neon); font-weight: 500; }
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .hero-pill {
+    font-size: 11px;
+    color: var(--neon);
+    background: var(--neon-faint);
+    border: 1px solid var(--neon-border);
+    border-radius: 20px;
+    padding: 4px 12px;
+  }
+
+  /* ── Header ── */
+  .app-title { text-align: center; font-size: 24px; font-weight: 600; color: var(--neon); letter-spacing: 1px; margin-bottom: 5px; text-shadow: 0 0 18px rgba(57,255,20,0.5); }
+  .app-subtitle { text-align: center; font-size: 10px; color: var(--neon-dim); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 22px; }
+
+  /* ── Sections ── */
+  .section { background: var(--surface); border: 1px solid var(--neon-border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  .section-label { font-size: 10px; font-weight: 600; color: var(--neon-dim); text-transform: uppercase; letter-spacing: 1.8px; margin-bottom: 11px; }
+
+  /* ── Inputs ── */
+  input[type="text"], input[type="url"], input[type="number"], select, textarea {
+    width: 100%; background: var(--input-bg); border: 1px solid var(--neon-border);
+    border-radius: 6px; color: var(--neon); font-size: 13px; padding: 9px 12px;
+    outline: none; font-family: 'Inter', sans-serif; transition: border-color 0.2s;
+  }
+  input[type="text"]::placeholder, input[type="url"]::placeholder, textarea::placeholder { color: var(--neon-dim); }
+  input[type="text"]:focus, input[type="url"]:focus, textarea:focus { border-color: var(--neon); box-shadow: 0 0 0 2px rgba(57,255,20,0.1); }
+  textarea { resize: vertical; line-height: 1.6; }
+  select { cursor: pointer; }
+  select option { background: #1c1c1c; color: #39ff14; }
+
+  /* ── Drop zone ── */
+  .drop-zone { border: 2px dashed var(--neon-border); border-radius: 8px; padding: 32px 20px; text-align: center; cursor: pointer; background: #0d0d0d; position: relative; transition: border-color 0.2s, background 0.2s; }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--neon); background: #0d1a09; }
+  .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .drop-zone-icon { font-size: 34px; margin-bottom: 8px; }
+  .drop-zone-text { color: var(--neon-dim); font-size: 13px; }
+  .drop-zone-sub { color: rgba(57,255,20,0.3); font-size: 11px; margin-top: 4px; }
+  .divider { text-align: center; color: var(--neon-dim); font-size: 11px; margin: 11px 0; position: relative; }
+  .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 44%; height: 1px; background: var(--neon-faint); }
+  .divider::before { left: 0; } .divider::after { right: 0; }
+
+  /* ── Toolbar ── */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; background: #0d0d0d; border: 1px solid var(--neon-border); border-radius: 7px; margin-bottom: 9px; align-items: center; }
+  .tb-btn { background: transparent; border: 1px solid var(--neon-border); border-radius: 4px; color: var(--neon); cursor: pointer; font-size: 13px; padding: 4px 9px; transition: background 0.15s; font-family: 'Inter', sans-serif; min-width: 30px; text-align: center; line-height: 1.5; }
+  .tb-btn:hover { background: var(--neon-faint); border-color: var(--neon); }
+  .tb-btn.active { background: rgba(57,255,20,0.22); border-color: var(--neon); }
+  .tb-sep { width: 1px; height: 22px; background: var(--neon-border); margin: 0 3px; flex-shrink: 0; }
+  .tb-select { background: var(--input-bg); border: 1px solid var(--neon-border); border-radius: 4px; color: var(--neon); font-size: 12px; padding: 4px 7px; cursor: pointer; font-family: 'Inter', sans-serif; outline: none; width: auto; }
+  .tb-select option { background: #1c1c1c; color: #39ff14; }
+  .tb-color { width: 30px; height: 28px; padding: 2px; background: var(--input-bg); border: 1px solid var(--neon-border); border-radius: 4px; cursor: pointer; }
+  .tb-label { font-size: 11px; color: var(--neon-dim); white-space: nowrap; }
+  .shadow-chk { display: flex; align-items: center; gap: 6px; }
+  .shadow-chk input[type="checkbox"] { accent-color: var(--neon); width: 14px; height: 14px; }
+  .shadow-chk label { font-size: 12px; color: var(--neon-dim); cursor: pointer; }
+  .opacity-range { -webkit-appearance: none; appearance: none; height: 4px; background: var(--neon-faint); border-radius: 2px; outline: none; width: 70px; }
+  .opacity-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--neon); cursor: pointer; }
+
+  /* ── Emoji section ── */
+  .emoji-grid { display: flex; flex-wrap: wrap; gap: 5px; max-height: 108px; overflow-y: auto; margin-top: 8px; }
+  .emoji-btn { background: var(--input-bg); border: 1px solid var(--neon-border); border-radius: 5px; cursor: pointer; font-size: 19px; padding: 4px 7px; line-height: 1; transition: border-color 0.15s, background 0.15s; }
+  .emoji-btn:hover { border-color: var(--neon); background: #0d1a09; }
+  .emoji-size-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .emoji-size-row label { font-size: 11px; color: var(--neon-dim); white-space: nowrap; }
+  .emoji-list { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .emoji-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: #1a1a1a; border: 1px solid var(--neon-border);
+    border-radius: 6px; padding: 4px 8px; font-size: 12px; color: var(--neon);
+  }
+  .emoji-chip button { background: none; border: none; color: #ff5050; cursor: pointer; font-size: 14px; padding: 0; line-height: 1; }
+
+  /* ── Canvas ── */
+  .canvas-outer { position: relative; }
+  .canvas-wrap { background: #080808; border: 1px solid var(--neon-faint); border-radius: 8px; min-height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .canvas-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--neon-border); font-size: 13px; }
+  #mainCanvas { max-width: 100%; display: block; }
+
+  /* ── Position sliders ── */
+  .pos-controls { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .pos-label { font-size: 12px; color: var(--neon-dim); white-space: nowrap; }
+  .pos-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 4px; background: var(--neon-faint); border-radius: 2px; outline: none; }
+  .pos-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--neon); cursor: pointer; }
+
+  /* ── Font match box ── */
+  .font-match-box { background: #0d0d0d; border: 1px solid var(--neon-border); border-radius: 6px; padding: 10px 14px; font-size: 12px; color: var(--neon-dim); margin-top: 12px; min-height: 38px; display: none; }
+  .font-match-box .hit { color: var(--neon); }
+
+  /* ── Progress ── */
+  .progress-wrap { background: var(--surface); border: 1px solid var(--neon-border); border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; display: none; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--neon-dim); margin-bottom: 8px; }
+  .progress-track { height: 10px; background: #1a1a1a; border-radius: 5px; border: 1px solid var(--neon-border); overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1a7a08, var(--neon)); border-radius: 5px; transition: width 0.35s ease; box-shadow: 0 0 10px rgba(57,255,20,0.5); }
+  .progress-sub { font-size: 11px; color: rgba(57,255,20,0.4); text-align: center; margin-top: 5px; }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { flex: 1; min-width: 130px; padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; letter-spacing: 0.4px; transition: all 0.2s; border: 1.5px solid; text-align: center; }
+  .btn-process { background: var(--neon); color: #050505; border-color: var(--neon); }
+  .btn-process:hover:not(:disabled) { background: #28cc0e; border-color: #28cc0e; box-shadow: 0 0 16px rgba(57,255,20,0.45); }
+  .btn-process:disabled { background: #0f1f09; color: rgba(57,255,20,0.35); border-color: rgba(57,255,20,0.18); cursor: not-allowed; }
+  .btn-download { background: transparent; color: var(--neon); border-color: var(--neon-border); opacity: 0.3; pointer-events: none; }
+  .btn-download.ready { opacity: 1; pointer-events: all; }
+  .btn-download.ready:hover { background: var(--neon-faint); border-color: var(--neon); box-shadow: 0 0 12px rgba(57,255,20,0.3); }
+  .btn-reset { background: transparent; color: #ff5050; border-color: rgba(255,80,80,0.4); }
+  .btn-reset:hover { background: rgba(255,80,80,0.1); border-color: #ff5050; }
+  .btn-url { margin-top: 8px; text-align: right; display: none; }
+  .btn-url button { background: var(--neon); color: #050505; border: 1.5px solid var(--neon); border-radius: 6px; padding: 7px 16px; font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; }
+  .btn-url button:hover { background: #28cc0e; }
+
+  .hint { font-size: 11px; color: rgba(57,255,20,0.38); margin-top: 6px; }
+
+  .footer-brand { display: block; text-align: left; font-size: 10px; color: var(--neon); letter-spacing: 1px; font-family: 'Inter', sans-serif; text-shadow: 0 0 10px rgba(57,255,20,0.4); margin-top: 24px; padding-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <div class="app-title">✦ Image Text Customizer</div>
+  <div class="app-subtitle">Font-matching text overlay tool · acv_webapps</div>
+
+  <!-- Use Case / Hero -->
+  <div class="hero">
+    <div class="hero-tag">✦ Why this tool exists</div>
+    <div class="hero-hook">You found the perfect inspiring image to send as a good morning wish — but adding "Good Morning" to it shouldn't take 20 minutes.</div>
+    <div class="hero-body">
+      Every day, millions of people share uplifting images with their family and friends. The problem? Opening a photo editor, hunting for a font that remotely matches the one already on the image, adjusting sizes, fiddling with placement — it's <strong>tedious, frustrating, and rarely looks right</strong>.<br><br>
+      <strong>Image Text Customizer solves this in seconds.</strong> Upload your image, type your text, and the tool uses AI to detect the existing font style and automatically match it from Google Fonts — so your added text looks like it belongs there. Then position it exactly where you want it.<br><br>
+      And it's not just for good morning wishes. Add <strong>any text to any image</strong> — captions, quotes, names, dates, announcements, watermarks. Whatever you need.
+    </div>
+    <div class="hero-pills">
+      <span class="hero-pill">☀️ Good morning wishes</span>
+      <span class="hero-pill">💬 Captions & quotes</span>
+      <span class="hero-pill">🎂 Birthday messages</span>
+      <span class="hero-pill">📢 Announcements</span>
+      <span class="hero-pill">🖼️ Any image, any text</span>
+    </div>
+  </div>
+
+  <!-- Source Image -->
+  <div class="section">
+    <div class="section-label">Source Image</div>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="image/*">
+      <div class="drop-zone-icon">🖼️</div>
+      <div class="drop-zone-text">Click to upload or drag & drop</div>
+      <div class="drop-zone-sub">PNG · JPG · WEBP · GIF</div>
+    </div>
+    <div class="divider">or</div>
+    <input type="url" id="imageUrl" placeholder="Paste image URL here...">
+    <div class="btn-url" id="urlLoadBtn"><button onclick="loadFromUrl()">Load URL</button></div>
+  </div>
+
+  <!-- Text to Add -->
+  <div class="section">
+    <div class="section-label">Text to Add</div>
+    <div class="toolbar">
+      <button class="tb-btn" id="btnBold"      onclick="toggleFmt('bold')"><b>B</b></button>
+      <button class="tb-btn" id="btnItalic"    onclick="toggleFmt('italic')"><i>I</i></button>
+      <button class="tb-btn" id="btnUnderline" onclick="toggleFmt('underline')"><u>U</u></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" onclick="setAlign('left')"   title="Left">≡◂</button>
+      <button class="tb-btn" onclick="setAlign('center')" title="Center">≡⊕</button>
+      <button class="tb-btn" onclick="setAlign('right')"  title="Right">▸≡</button>
+      <div class="tb-sep"></div>
+      <select class="tb-select" id="fontSizeSelect" onchange="setFontSize(this.value)">
+        <option value="20">20px</option>
+        <option value="24">24px</option>
+        <option value="32" selected>32px</option>
+        <option value="40">40px</option>
+        <option value="48">48px</option>
+        <option value="56">56px</option>
+        <option value="64">64px</option>
+        <option value="72">72px</option>
+        <option value="96">96px</option>
+      </select>
+      <div class="tb-sep"></div>
+      <span class="tb-label">Color</span>
+      <input type="color" class="tb-color" id="textColor" value="#ffffff">
+      <div class="tb-sep"></div>
+      <div class="shadow-chk">
+        <input type="checkbox" id="shadowToggle" checked>
+        <label for="shadowToggle">Shadow</label>
+      </div>
+      <div class="tb-sep"></div>
+      <span class="tb-label">Opacity</span>
+      <input type="range" class="opacity-range" id="opacitySlider" min="10" max="100" value="100">
+    </div>
+    <textarea id="addText" rows="3" placeholder="e.g. Good Morning! ☀️&#10;Have a wonderful day!"></textarea>
+  </div>
+
+  <!-- Emoji — independent, draggable on canvas -->
+  <div class="section">
+    <div class="section-label">Add Emoji (independent — drag to position on preview)</div>
+    <div class="emoji-grid">
+      <button class="emoji-btn" onclick="addEmoji('☀️')">☀️</button>
+      <button class="emoji-btn" onclick="addEmoji('🌸')">🌸</button>
+      <button class="emoji-btn" onclick="addEmoji('🌺')">🌺</button>
+      <button class="emoji-btn" onclick="addEmoji('🌻')">🌻</button>
+      <button class="emoji-btn" onclick="addEmoji('🌈')">🌈</button>
+      <button class="emoji-btn" onclick="addEmoji('✨')">✨</button>
+      <button class="emoji-btn" onclick="addEmoji('💫')">💫</button>
+      <button class="emoji-btn" onclick="addEmoji('🙏')">🙏</button>
+      <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+      <button class="emoji-btn" onclick="addEmoji('💖')">💖</button>
+      <button class="emoji-btn" onclick="addEmoji('🌷')">🌷</button>
+      <button class="emoji-btn" onclick="addEmoji('🦋')">🦋</button>
+      <button class="emoji-btn" onclick="addEmoji('🌿')">🌿</button>
+      <button class="emoji-btn" onclick="addEmoji('⭐')">⭐</button>
+      <button class="emoji-btn" onclick="addEmoji('🌙')">🌙</button>
+      <button class="emoji-btn" onclick="addEmoji('🎶')">🎶</button>
+      <button class="emoji-btn" onclick="addEmoji('🕊️')">🕊️</button>
+      <button class="emoji-btn" onclick="addEmoji('🫶')">🫶</button>
+      <button class="emoji-btn" onclick="addEmoji('😊')">😊</button>
+      <button class="emoji-btn" onclick="addEmoji('🌞')">🌞</button>
+      <button class="emoji-btn" onclick="addEmoji('🌝')">🌝</button>
+      <button class="emoji-btn" onclick="addEmoji('🌼')">🌼</button>
+      <button class="emoji-btn" onclick="addEmoji('🍀')">🍀</button>
+      <button class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+    </div>
+    <!-- Active emoji list with per-emoji size control -->
+    <div id="emojiList" class="emoji-list"></div>
+    <div class="hint" style="margin-top:8px;">Click an emoji above to add it. Drag it on the preview to position. Use the size slider to resize each one independently.</div>
+  </div>
+
+  <!-- Extra Instructions -->
+  <div class="section">
+    <div class="section-label">Extra Instructions for AI (one per line)</div>
+    <textarea id="extraInstructions" rows="3" placeholder="e.g. Place text in the top-left corner&#10;Use a warm golden color&#10;Make font slightly larger than existing text"></textarea>
+  </div>
+
+  <!-- Preview & Position -->
+  <div class="section">
+    <div class="section-label" style="margin-bottom:10px;">Preview & Text Position</div>
+    <div class="canvas-outer">
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="canvas-placeholder" id="canvasPlaceholder">
+          <span style="font-size:32px;">🖼️</span>
+          <span>Upload an image to see live preview</span>
+        </div>
+        <canvas id="mainCanvas" style="display:none;"></canvas>
+      </div>
+    </div>
+    <div class="pos-controls" id="posControls" style="display:none;">
+      <span class="pos-label">Text X:</span>
+      <input type="range" class="pos-slider" id="xSlider" min="0" max="100" value="50" oninput="drawPreview()">
+      <span class="pos-label">Text Y:</span>
+      <input type="range" class="pos-slider" id="ySlider" min="0" max="100" value="18" oninput="drawPreview()">
+    </div>
+    <div id="fontMatchBox" class="font-match-box">Font analysis results will appear here after processing…</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-top">
+      <span id="progressStep">Starting…</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-sub" id="progressSub"></div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button class="btn btn-process"  id="btnProcess"  onclick="startProcess()">⚡ Analyze & Apply Text</button>
+    <button class="btn btn-download" id="btnDownload" onclick="downloadImage()">⬇ Download Image</button>
+    <button class="btn btn-reset"    onclick="resetAll()">↺ Reset</button>
+  </div>
+
+  <div class="footer-brand">acv_webapps</div>
+</div>
+
+<script>
+  // ── Config ─────────────────────────────────────────────────────────
+  const GEMINI_API_KEY = 'AIzaSyD01ZZnXyssY77JrU1Rd0aA6rhYJgmSXoY';
+
+  // ── State ──────────────────────────────────────────────────────────
+  let loadedImage = null;
+  let currentFont = 'Inter';
+  let processDone = false;
+  let fontStyle   = { bold: false, italic: false, underline: false, align: 'center', size: 32 };
+
+  // Emoji state: array of { id, char, xPct, yPct, size }
+  let emojis = [];
+  let emojiDragging = null; // { id, startMouseX, startMouseY, startXPct, startYPct }
+  let emojiIdCounter = 0;
+
+  // ── URL load button ────────────────────────────────────────────────
+  document.getElementById('imageUrl').addEventListener('input', function () {
+    document.getElementById('urlLoadBtn').style.display = this.value.trim() ? 'block' : 'none';
+  });
+
+  // ── File upload ────────────────────────────────────────────────────
+  const fileInput = document.getElementById('fileInput');
+  const dropZone  = document.getElementById('dropZone');
+  fileInput.addEventListener('change', function () { if (this.files[0]) loadFile(this.files[0]); });
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+
+  function loadFile(file) {
+    const r = new FileReader();
+    r.onload = e => loadImageSrc(e.target.result);
+    r.readAsDataURL(file);
+  }
+
+  function loadFromUrl() {
+    const url = document.getElementById('imageUrl').value.trim();
+    if (!url) return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      loadImageSrc(c.toDataURL('image/png'));
+    };
+    img.onerror = () => alert('Could not load from URL. Try downloading the image and uploading it directly.');
+    img.src = url;
+  }
+
+  function loadImageSrc(src) {
+    loadedImage = new Image();
+    loadedImage.onload = () => {
+      setupCanvas();
+      document.getElementById('canvasPlaceholder').style.display = 'none';
+      document.getElementById('mainCanvas').style.display = 'block';
+      document.getElementById('posControls').style.display = 'flex';
+      document.getElementById('fontMatchBox').style.display = 'block';
+      drawPreview();
+    };
+    loadedImage.src = src;
+  }
+
+  function setupCanvas() {
+    const canvas = document.getElementById('mainCanvas');
+    const wrap   = document.getElementById('canvasWrap');
+    const maxW   = wrap.clientWidth - 2;
+    const scale  = Math.min(1, maxW / loadedImage.naturalWidth);
+    canvas.width  = loadedImage.naturalWidth;
+    canvas.height = loadedImage.naturalHeight;
+    canvas.style.width  = Math.round(loadedImage.naturalWidth  * scale) + 'px';
+    canvas.style.height = Math.round(loadedImage.naturalHeight * scale) + 'px';
+    setupEmojiDrag(canvas);
+  }
+
+  // ── Draw everything onto canvas ────────────────────────────────────
+  function drawPreview(fontOverride) {
+    if (!loadedImage) return;
+    const canvas = document.getElementById('mainCanvas');
+    const ctx    = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(loadedImage, 0, 0);
+
+    // Draw text
+    const text = document.getElementById('addText').value.trim();
+    if (text) {
+      const font    = fontOverride || currentFont;
+      const size    = parseInt(document.getElementById('fontSizeSelect').value);
+      const color   = document.getElementById('textColor').value;
+      const opacity = parseInt(document.getElementById('opacitySlider').value) / 100;
+      const shadow  = document.getElementById('shadowToggle').checked;
+      const xPct    = parseInt(document.getElementById('xSlider').value) / 100;
+      const yPct    = parseInt(document.getElementById('ySlider').value) / 100;
+      const x = Math.round(xPct * canvas.width);
+      const y = Math.round(yPct * canvas.height) + size;
+
+      const weight = fontStyle.bold   ? 'bold '   : '';
+      const fstyle = fontStyle.italic ? 'italic ' : '';
+      ctx.font      = `${fstyle}${weight}${size}px '${font}', sans-serif`;
+      ctx.textAlign = fontStyle.align;
+      ctx.globalAlpha = opacity;
+
+      if (shadow) {
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 10; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2;
+      }
+
+      ctx.fillStyle = color;
+      const lines = text.split('\n');
+      const lineH = size * 1.35;
+      lines.forEach((line, i) => {
+        const ly = y + i * lineH;
+        ctx.fillText(line, x, ly);
+        if (fontStyle.underline) {
+          const tw = ctx.measureText(line).width;
+          const lx = fontStyle.align === 'center' ? x - tw/2 : fontStyle.align === 'right' ? x - tw : x;
+          ctx.fillRect(lx, ly + 4, tw, Math.max(1, size * 0.05));
+        }
+      });
+
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    }
+
+    // Draw emojis
+    emojis.forEach(em => {
+      const ex = Math.round(em.xPct * canvas.width);
+      const ey = Math.round(em.yPct * canvas.height);
+      ctx.font = `${em.size}px serif`;
+      ctx.textAlign = 'left';
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      ctx.fillText(em.char, ex, ey);
+    });
+  }
+
+  // ── Emoji system ───────────────────────────────────────────────────
+  function addEmoji(char) {
+    const id = ++emojiIdCounter;
+    emojis.push({ id, char, xPct: 0.5, yPct: 0.5, size: 48 });
+    renderEmojiList();
+    drawPreview();
+  }
+
+  function removeEmoji(id) {
+    emojis = emojis.filter(e => e.id !== id);
+    renderEmojiList();
+    drawPreview();
+  }
+
+  function setEmojiSize(id, size) {
+    const em = emojis.find(e => e.id === id);
+    if (em) { em.size = parseInt(size); drawPreview(); }
+  }
+
+  function renderEmojiList() {
+    const el = document.getElementById('emojiList');
+    if (emojis.length === 0) { el.innerHTML = ''; return; }
+    el.innerHTML = emojis.map(em => `
+      <div class="emoji-chip">
+        <span style="font-size:20px;">${em.char}</span>
+        <span style="color:var(--neon-dim);">Size:</span>
+        <input type="range" min="16" max="200" value="${em.size}"
+          style="width:80px; accent-color:var(--neon);"
+          oninput="setEmojiSize(${em.id}, this.value)">
+        <span style="min-width:28px; font-size:11px;">${em.size}px</span>
+        <button onclick="removeEmoji(${em.id})" title="Remove">✕</button>
+      </div>`).join('');
+    // Re-bind range display
+    el.querySelectorAll('input[type=range]').forEach(inp => {
+      inp.addEventListener('input', function() {
+        this.nextElementSibling.textContent = this.value + 'px';
+      });
+    });
+  }
+
+  // ── Emoji drag on canvas ───────────────────────────────────────────
+  function setupEmojiDrag(canvas) {
+    canvas.addEventListener('mousedown', onDragStart);
+    canvas.addEventListener('touchstart', onDragStart, { passive: false });
+  }
+
+  function canvasScale() {
+    const canvas = document.getElementById('mainCanvas');
+    return canvas.width / parseFloat(canvas.style.width);
+  }
+
+  function getCanvasPos(e, canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const src  = e.touches ? e.touches[0] : e;
+    return {
+      x: (src.clientX - rect.left) * canvasScale(),
+      y: (src.clientY - rect.top)  * canvasScale()
+    };
+  }
+
+  function onDragStart(e) {
+    if (!emojis.length) return;
+    const canvas = document.getElementById('mainCanvas');
+    const pos    = getCanvasPos(e, canvas);
+
+    // Find which emoji was clicked (check in reverse order so top-most wins)
+    for (let i = emojis.length - 1; i >= 0; i--) {
+      const em = emojis[i];
+      const ex = em.xPct * canvas.width;
+      const ey = em.yPct * canvas.height;
+      const hit = em.size * 1.1;
+      if (pos.x >= ex - 4 && pos.x <= ex + hit && pos.y >= ey - hit && pos.y <= ey + 4) {
+        emojiDragging = { id: em.id, startMouseX: pos.x, startMouseY: pos.y, startXPct: em.xPct, startYPct: em.yPct };
+        e.preventDefault();
+        window.addEventListener('mousemove', onDragMove);
+        window.addEventListener('mouseup',   onDragEnd);
+        window.addEventListener('touchmove', onDragMove, { passive: false });
+        window.addEventListener('touchend',  onDragEnd);
+        return;
+      }
+    }
+  }
+
+  function onDragMove(e) {
+    if (!emojiDragging) return;
+    e.preventDefault();
+    const canvas = document.getElementById('mainCanvas');
+    const pos    = getCanvasPos(e, canvas);
+    const em     = emojis.find(x => x.id === emojiDragging.id);
+    if (!em) return;
+    const dx = pos.x - emojiDragging.startMouseX;
+    const dy = pos.y - emojiDragging.startMouseY;
+    em.xPct = Math.max(0, Math.min(1, emojiDragging.startXPct + dx / canvas.width));
+    em.yPct = Math.max(0, Math.min(1, emojiDragging.startYPct + dy / canvas.height));
+    drawPreview();
+  }
+
+  function onDragEnd() {
+    emojiDragging = null;
+    window.removeEventListener('mousemove', onDragMove);
+    window.removeEventListener('mouseup',   onDragEnd);
+    window.removeEventListener('touchmove', onDragMove);
+    window.removeEventListener('touchend',  onDragEnd);
+  }
+
+  // ── Toolbar controls ───────────────────────────────────────────────
+  function toggleFmt(type) {
+    fontStyle[type] = !fontStyle[type];
+    document.getElementById('btn' + type.charAt(0).toUpperCase() + type.slice(1)).classList.toggle('active', fontStyle[type]);
+    drawPreview();
+  }
+  function setAlign(a)    { fontStyle.align = a; drawPreview(); }
+  function setFontSize(v) { fontStyle.size = parseInt(v); drawPreview(); }
+
+  document.getElementById('addText').addEventListener('input', drawPreview);
+  document.getElementById('textColor').addEventListener('input', drawPreview);
+  document.getElementById('opacitySlider').addEventListener('input', drawPreview);
+  document.getElementById('shadowToggle').addEventListener('change', drawPreview);
+
+  // ── Progress helper ────────────────────────────────────────────────
+  function setProgress(pct, label, sub) {
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent  = pct + '%';
+    document.getElementById('progressStep').textContent = label;
+    document.getElementById('progressSub').textContent  = sub || '';
+  }
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ── Main process ───────────────────────────────────────────────────
+  async function startProcess() {
+    if (!loadedImage) return alert('Please upload an image first.');
+    const text = document.getElementById('addText').value.trim();
+    if (!text) return alert('Please enter the text you want to add.');
+
+    document.getElementById('btnProcess').disabled = true;
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('btnDownload').classList.remove('ready');
+    processDone = false;
+
+    setProgress(8, 'Preparing image…', 'Converting to base64 for Gemini…');
+    await sleep(200);
+
+    const tmp = document.createElement('canvas');
+    tmp.width = loadedImage.naturalWidth; tmp.height = loadedImage.naturalHeight;
+    tmp.getContext('2d').drawImage(loadedImage, 0, 0);
+    const b64 = tmp.toDataURL('image/jpeg', 0.85).split(',')[1];
+
+    setProgress(22, 'Sending to Gemini Vision…', 'Contacting Google AI API…');
+    await sleep(300);
+    setProgress(38, 'Analyzing existing fonts…', 'Gemini is reading the image…');
+
+    const instructions = document.getElementById('extraInstructions').value.trim();
+    const prompt = `You are an expert typographer and font identifier.
+
+Examine this image for any text.
+
+1. Describe the style of existing text (serif/sans-serif, weight, decorative, script, display, etc.)
+2. Name the BEST matching font on Google Fonts (https://fonts.google.com) that visually matches. Must exist on Google Fonts.
+3. Suggest font weight (e.g. 400, 600, 700).
+4. Suggest a good position for this new text without overlapping key content: "${text.replace(/"/g,"'")}"
+5. Extra instructions: ${instructions || 'none'}
+
+Reply ONLY with raw JSON, no markdown, no fences:
+{"detected_style":"...","matched_font":"Exact Google Font Name","font_weight":"400","suggestion":"...","reasoning":"..."}`;
+
+    let fontResult = { matched_font: 'Inter', font_weight: '400', detected_style: 'Could not detect', suggestion: '', reasoning: '' };
+
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { inline_data: { mime_type: 'image/jpeg', data: b64 } },
+              { text: prompt }
+            ]}],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 600 }
+          })
+        }
+      );
+
+      setProgress(60, 'Processing Gemini response…', 'Parsing font identification…');
+
+      if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || `HTTP ${res.status}`); }
+      const data = await res.json();
+      let raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').trim();
+      raw = raw.replace(/^```(?:json)?|```$/gm, '').trim();
+      fontResult = { ...fontResult, ...JSON.parse(raw) };
+    } catch (err) {
+      console.warn('Gemini error:', err);
+      document.getElementById('fontMatchBox').innerHTML = `<span style="color:#ff5050;">⚠ Gemini error: ${err.message}. Using default font (Inter).</span>`;
+    }
+
+    setProgress(72, 'Font matched!', `Using: ${fontResult.matched_font} · ${fontResult.font_weight}`);
+
+    const mb = document.getElementById('fontMatchBox');
+    mb.style.display = 'block';
+    mb.innerHTML = `
+      <div class="hit">✓ Detected style: <strong>${fontResult.detected_style}</strong></div>
+      <div class="hit" style="margin-top:4px;">✓ Matched font: <strong>${fontResult.matched_font}</strong> · weight ${fontResult.font_weight}</div>
+      ${fontResult.suggestion ? `<div style="color:var(--neon-dim); margin-top:5px; font-size:11px;">💡 ${fontResult.suggestion}</div>` : ''}
+      ${fontResult.reasoning  ? `<div style="color:rgba(57,255,20,0.3); margin-top:3px; font-size:11px;">${fontResult.reasoning}</div>` : ''}`;
+
+    setProgress(83, 'Loading font from Google Fonts…', `Fetching ${fontResult.matched_font}…`);
+    await sleep(200);
+
+    try {
+      const fn   = fontResult.matched_font.replace(/ /g, '+');
+      const wt   = fontResult.font_weight || '400';
+      const link = document.createElement('link');
+      link.rel  = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${fn}:ital,wght@0,${wt};1,${wt}&display=swap`;
+      document.head.appendChild(link);
+      await sleep(1400);
+    } catch (e) { console.warn('Font load:', e); }
+
+    currentFont = fontResult.matched_font;
+    setProgress(94, 'Rendering text onto image…', 'Applying matched font and styling…');
+    await sleep(300);
+    drawPreview(currentFont);
+
+    setProgress(100, '✓ Done!', 'Your image is ready to download.');
+    processDone = true;
+    document.getElementById('btnDownload').classList.add('ready');
+    document.getElementById('btnProcess').disabled = false;
+  }
+
+  // ── Download — flatten everything including emojis ─────────────────
+  function downloadImage() {
+    if (!processDone) return;
+    const canvas = document.getElementById('mainCanvas');
+    const link   = document.createElement('a');
+    link.download = 'image_text_customizer_' + Date.now() + '.png';
+    link.href     = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  // ── Reset ──────────────────────────────────────────────────────────
+  function resetAll() {
+    loadedImage = null; currentFont = 'Inter'; processDone = false;
+    fontStyle   = { bold: false, italic: false, underline: false, align: 'center', size: 32 };
+    emojis      = []; emojiIdCounter = 0;
+
+    ['fileInput','imageUrl','addText','extraInstructions'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    ['Bold','Italic','Underline'].forEach(t =>
+      document.getElementById('btn' + t).classList.remove('active')
+    );
+    document.getElementById('emojiList').innerHTML = '';
+    document.getElementById('mainCanvas').style.display    = 'none';
+    document.getElementById('canvasPlaceholder').style.display = 'flex';
+    document.getElementById('posControls').style.display   = 'none';
+    document.getElementById('fontMatchBox').style.display  = 'none';
+    document.getElementById('progressWrap').style.display  = 'none';
+    document.getElementById('progressFill').style.width    = '0%';
+    document.getElementById('btnDownload').classList.remove('ready');
+    document.getElementById('btnProcess').disabled         = false;
+    document.getElementById('urlLoadBtn').style.display    = 'none';
+    document.getElementById('mainCanvas').getContext('2d').clearRect(0, 0, 9999, 9999);
+  }
+</script>
+</body>
+</html>
